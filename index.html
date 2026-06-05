@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>番茄钟</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #12081f;
+        --panel: #1a1028;
+        --panel-2: #2b1a42;
+        --text: #f5efff;
+        --muted: #c6b8e6;
+        --accent: #a855f7;
+        --accent-2: #d946ef;
+        --accent-3: #7c3aed;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at top, rgba(168, 85, 247, 0.25), transparent 35%),
+          radial-gradient(circle at bottom, rgba(217, 70, 239, 0.15), transparent 30%),
+          linear-gradient(180deg, #1a1028 0%, var(--bg) 100%);
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+        overflow: hidden;
+      }
+
+      main {
+        position: relative;
+        width: min(92vw, 460px);
+        padding: 36px 32px 28px;
+        border-radius: 28px;
+        background: rgba(26, 16, 40, 0.92);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+        text-align: center;
+        border: 1px solid rgba(216, 180, 254, 0.14);
+      }
+
+      .butterfly {
+        position: absolute;
+        top: -18px;
+        left: 50%;
+        width: 56px;
+        height: 40px;
+        transform: translateX(-50%);
+        animation: float 2.4s ease-in-out infinite;
+        filter: drop-shadow(0 8px 14px rgba(168, 85, 247, 0.28));
+      }
+
+      .butterfly::before,
+      .butterfly::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        width: 24px;
+        height: 34px;
+        background: linear-gradient(180deg, #f5d0fe 0%, #c084fc 55%, #8b5cf6 100%);
+        border-radius: 70% 30% 70% 30%;
+        transform-origin: 100% 50%;
+        animation: flap 0.22s ease-in-out infinite alternate;
+      }
+
+      .butterfly::before {
+        left: 4px;
+        transform: rotate(-12deg) scaleX(-1);
+      }
+
+      .butterfly::after {
+        right: 4px;
+        transform: rotate(12deg);
+      }
+
+      .butterfly i {
+        position: absolute;
+        left: 50%;
+        top: 13px;
+        width: 4px;
+        height: 18px;
+        margin-left: -2px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #f5d0fe, #a855f7);
+      }
+
+      .butterfly i::before,
+      .butterfly i::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        width: 14px;
+        height: 2px;
+        background: #f5d0fe;
+        border-radius: 999px;
+      }
+
+      .butterfly i::before {
+        top: -2px;
+        transform: translateX(-85%) rotate(-42deg);
+      }
+
+      .butterfly i::after {
+        top: 4px;
+        transform: translateX(-10%) rotate(42deg);
+      }
+
+      h1 {
+        margin: 10px 0 8px;
+        font-size: 28px;
+      }
+
+      .mode {
+        margin: 0 0 24px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .timer {
+        width: 260px;
+        height: 260px;
+        margin: 0 auto 24px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: conic-gradient(var(--accent) 0deg, var(--panel-2) 0deg);
+        padding: 14px;
+      }
+
+      .timer-inner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #241437, #130b1f);
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .time {
+        font-size: 56px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-shadow: 0 0 22px rgba(168, 85, 247, 0.2);
+      }
+
+      .controls {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 20px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        color: white;
+        background: var(--panel-2);
+      }
+
+      button:hover {
+        filter: brightness(1.08);
+      }
+
+      .primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      }
+
+      .secondary {
+        background: #46315e;
+      }
+
+      .hint {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @keyframes flap {
+        from {
+          transform: scaleY(1) rotate(-12deg);
+        }
+        to {
+          transform: scaleY(0.74) rotate(-12deg);
+        }
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateX(-50%) translateY(0);
+        }
+        50% {
+          transform: translateX(-50%) translateY(-6px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="butterfly" aria-hidden="true"><i></i></div>
+      <h1>番茄钟</h1>
+      <p class="mode" id="modeText">专注 25:00</p>
+
+      <div class="timer" id="ring">
+        <div class="timer-inner">
+          <div class="time" id="timeText">25:00</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="primary" id="startPauseBtn">开始</button>
+        <button class="secondary" id="resetBtn">重置</button>
+      </div>
+
+      <p class="hint">最小可用版本：支持倒计时、开始、暂停、重置。</p>
+    </main>
+
+    <script>
+      const FOCUS_SECONDS = 25 * 60;
+
+      const modeText = document.getElementById("modeText");
+      const timeText = document.getElementById("timeText");
+      const ring = document.getElementById("ring");
+      const startPauseBtn = document.getElementById("startPauseBtn");
+      const resetBtn = document.getElementById("resetBtn");
+
+      let remainingSeconds = FOCUS_SECONDS;
+      let isRunning = false;
+      let timerId = null;
+
+      function formatTime(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      }
+
+      function render() {
+        timeText.textContent = formatTime(remainingSeconds);
+        modeText.textContent = "专注 " + formatTime(remainingSeconds);
+
+        const progress = 1 - remainingSeconds / FOCUS_SECONDS;
+        const degrees = Math.max(0, Math.min(360, progress * 360));
+        ring.style.background = `conic-gradient(var(--accent) ${degrees}deg, var(--panel-2) ${degrees}deg)`;
+        startPauseBtn.textContent = isRunning ? "暂停" : "开始";
+      }
+
+      function tick() {
+        if (remainingSeconds <= 0) {
+          stopTimer();
+          remainingSeconds = 0;
+          render();
+          return;
+        }
+
+        remainingSeconds -= 1;
+        if (remainingSeconds === 0) {
+          stopTimer();
+        }
+        render();
+      }
+
+      function startTimer() {
+        if (isRunning) return;
+        isRunning = true;
+        timerId = window.setInterval(tick, 1000);
+        render();
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          window.clearInterval(timerId);
+          timerId = null;
+        }
+        isRunning = false;
+        render();
+      }
+
+      function toggleTimer() {
+        if (isRunning) {
+          stopTimer();
+        } else {
+          startTimer();
+        }
+      }
+
+      function resetTimer() {
+        stopTimer();
+        remainingSeconds = FOCUS_SECONDS;
+        render();
+      }
+
+      startPauseBtn.addEventListener("click", toggleTimer);
+      resetBtn.addEventListener("click", resetTimer);
+
+      render();
+    </script>
+  </body>
+</html>
